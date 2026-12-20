@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALKHIDMAT Print — File Bhejein</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:linear-gradient(180deg,#f6f8ff,#eef3ff);color:#17233f;min-height:100vh;padding:18px 14px 40px;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;right:-70px;bottom:-70px;width:280px;height:280px;background:url('logo.jpg') center/cover;border-radius:50%;opacity:.09;animation:spin 70s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.wrap{max-width:520px;margin:0 auto;position:relative;animation:pop .6s ease both}
+.brand{text-align:center;margin-bottom:14px}
+.brand img{width:92px;height:92px;border-radius:26px;object-fit:cover;border:3px solid #FFD100;box-shadow:0 12px 26px rgba(0,43,127,.28);animation:float 3s ease-in-out infinite}
+.brand h1{margin:10px 0 2px;font-size:24px}
+.brand h1 span{color:#b8860b}
+.brand p{margin:0;color:#6b7690;font-size:13px}
+.card{background:#fff;border:1px solid #e3e9f5;border-radius:24px;padding:18px;box-shadow:0 8px 24px rgba(23,35,63,.08);margin-bottom:14px}
+label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
+select,input[type=number]{width:100%;padding:13px;border:1.5px solid #d8e2f0;border-radius:14px;font-size:16px;background:#f7faff}
+.drop{border:2px dashed #b9cdf5;border-radius:18px;padding:22px 14px;text-align:center;background:#f7faff;cursor:pointer}
+.drop b{color:#002B7F}
+.files{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.file{display:flex;justify-content:space-between;gap:10px;background:#f6f8ff;border:1px solid #e3e9f5;border-radius:12px;padding:10px 12px;font-size:13px}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;background:#eef3ff;border-radius:999px;padding:4px}
+.seg button{flex:1;border:none;background:transparent;padding:11px;border-radius:999px;font-weight:800;cursor:pointer;font-size:14px}
+.seg button.on{background:#002B7F;color:#fff;box-shadow:0 6px 14px rgba(0,43,127,.3)}
+.send{width:100%;margin-top:16px;background:linear-gradient(180deg,#FFD100,#e6b800);border:none;padding:16px;border-radius:999px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 10px 20px rgba(184,134,11,.35);transition:transform .15s}
+.send:active{transform:scale(.97)}
+.send:disabled{opacity:.55}
+.rates div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e3e9f5;font-size:14px}
+.disc{color:#067647;font-weight:700;font-size:13px;margin-top:8px}
+.code{text-align:center;padding:8px 0}
+.code .pin{font-size:64px;font-weight:900;letter-spacing:10px;color:#002B7F;background:#fff8d6;border:2px dashed #FFD100;border-radius:20px;padding:14px 6px;margin:12px 0}
+.err{background:#ffe8ec;color:#a4133c;border-radius:14px;padding:12px;font-size:14px;margin-top:12px;display:none}
+.credit{text-align:center;color:#9aa3b8;font-size:11px;margin-top:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img id="logo" src="logo.jpg" alt="logo">
+    <h1 id="shopName">ALKHIDMAT <span>Print</span></h1>
+    <p>File bhejein, code bataein, print hazir — app nahi chahiye</p>
+  </div>
+
+  <div class="card rates hidden" id="ratesCard">
+    <b>Hamare Rates</b>
+    <div id="rates"></div>
+    <div class="disc" id="discounts"></div>
+  </div>
+
+  <div class="card" id="formCard">
+    <label>1. File chunein (PDF / JPG / PNG, 20 tak, har file 50 MB tak)</label>
+    <div class="disc" id="sameCodeNote" style="display:none"></div>
+    <div class="drop" id="drop"><b>Tap karke file chunein</b><br><small>CNIC, passport photo, PDF, JPG</small></div>
+    <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" class="hidden">
+    <div class="files" id="fileList"></div>
+
+    <label>2. Kaam chunein</label>
+    <select id="service"></select>
+
+    <div class="row">
+      <div><label>Copies</label><input type="number" id="copies" value="1" min="1" max="10"></div>
+      <div><label>Rang</label>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="color" class="on">Colour</button>
+          <button type="button" data-mode="bw">B&amp;W</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="send" id="sendBtn">File Bhejein</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card code hidden" id="doneCard">
+    <div style="font-size:40px">✅</div>
+    <h2 style="margin:6px 0">File dukaan par pohanch gayi!</h2>
+    <p style="color:#6b7690;margin:0">Counter par ye code bataein:</p>
+    <div class="pin" id="pin">----</div>
+    <p id="bill" style="font-weight:800"></p>
+    <p id="fileCount" style="color:#6b7690;font-size:13px;margin:4px 0 0"></p>
+    <p style="color:#6b7690;font-size:13px">Print ke baad aap ki file cloud se delete kar di jayegi.</p>
+    <button class="send" id="moreBtn">Aur files bhejein — isi code par</button>
+    <button class="send" style="background:#eef3ff;box-shadow:none;color:#002B7F" onclick="location.reload()">Naya order (naya code)</button>
+  </div>
+
+  <div class="credit">Designed &amp; Developed by ABDUL HAMEED KHAN · 03459161512 · alkhidmat4pk@gmail.com</div>
+</div>
+
+<script>
+const CLOUD_URL = "https://aqucbptusdjomfernoqg.supabase.co";
+const ANON_KEY = "sb_publishable_Jqi76Rwl6CxUL_Erie_YrA_1xPS-yyt";
+const BUCKET = "cloud-print";
+const shop = (new URLSearchParams(location.search).get("shop") || "").trim().toUpperCase();
+let mode = "color", files = [];
+const MAX_FILE_BYTES = 50 * 1024 * 1024;  // 50 MB — bucket limit ke barabar
+const MAX_ORDER_FILES = 40;               // ek code par kul had (SQL wali)
+let lastCode = "", lastFileCount = 0;     // isi code par aur files ke liye
+
+const $ = id => document.getElementById(id);
+const headers = {"apikey": ANON_KEY, "Authorization": "Bearer " + ANON_KEY};
+
+async function rpc(name, params) {
+  const r = await fetch(CLOUD_URL + "/rest/v1/rpc/" + name, {
+    method: "POST", headers: {...headers, "Content-Type": "application/json"},
+    body: JSON.stringify(params)});
+  if (!r.ok) throw new Error("cloud " + r.status);
+  return r.json();
+}
+
+async function loadShop() {
+  if (!shop) { showErr("QR dobara scan karein — shop code nahi mila."); return; }
+  try {
+    const info = await rpc("cloud_shop_info", {p_shop_code: shop});
+    if (!info) { showErr("Ye dukaan cloud par nahi mili. Counter par bataein."); return; }
+    if (info.shop_name) $("shopName").textContent = info.shop_name;
+    if (info.logo_url) {
+      const r = await fetch(CLOUD_URL + "/storage/v1/object/" + BUCKET + "/" + info.logo_url, {headers});
+      if (r.ok) $("logo").src = URL.createObjectURL(await r.blob());
+    }
+    const rates = (info.rates || []).filter(r => r.price > 0);
+    if (rates.length) {
+      $("ratesCard").classList.remove("hidden");
+      $("rates").innerHTML = rates.map(r =>
+        `<div><span>${esc(r.label || r.service_key)}</span><b>Rs ${r.price}</b></div>`).join("");
+      const d = info.discounts || [];
+      if (d.length) $("discounts").textContent =
+        "Zyada pages = discount: " + d.map(x => x.min_qty + "+ par " + x.percent + "% off").join(" · ");
+    }
+    $("service").innerHTML = rates.length
+      ? rates.map(r => `<option value="${esc(r.service_key)}">${esc(r.label || r.service_key)} — Rs ${r.price}</option>`).join("")
+      : `<option value="">Print</option>`;
+  } catch (e) {
+    showErr("Cloud se rabta nahi ho raha. Internet check karke dobara koshish karein.");
+  }
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showErr(m){ const e=$("err"); e.textContent=m; e.style.display="block"; }
+
+function fmtSize(n) {
+  return n >= 1024 * 1024 ? (n / 1048576).toFixed(1) + " MB"
+                          : Math.max(1, Math.round(n / 1024)) + " KB";
+}
+$("drop").onclick = () => $("fileInput").click();
+$("fileInput").onchange = e => {
+  const picked = [...e.target.files];
+  const tooBig = picked.filter(f => f.size > MAX_FILE_BYTES);
+  files = picked.filter(f => f.size <= MAX_FILE_BYTES).slice(0, 20);
+  $("fileList").innerHTML = files.map(f =>
+    `<div class="file"><span>${esc(f.name)}</span><b>${fmtSize(f.size)}</b></div>`).join("");
+  if (tooBig.length) {
+    showErr("Ye file 50 MB se bari hai, nahi jayegi: " +
+      tooBig.map(f => f.name + " (" + fmtSize(f.size) + ")").join(", ") +
+      " — baaki files bhej sakte hain.");
+  } else {
+    $("err").style.display = "none";
+  }
+  e.target.value = "";
+};
+$("moreBtn").onclick = () => {
+  // Form wapas kholo; agli send mein wahi code jayega (p_code), taake
+  // nayi files usi order mein juden aur code wahi rahe.
+  files = [];
+  $("fileList").innerHTML = "";
+  $("err").style.display = "none";
+  const note = $("sameCodeNote");
+  note.textContent = "Code " + lastCode + " par aur files judengi — code wahi rahega. Ab tak " + lastFileCount + " file(s) ja chuki hain (kul had " + MAX_ORDER_FILES + ").";
+  note.style.display = "block";
+  $("doneCard").classList.add("hidden");
+  $("formCard").classList.remove("hidden");
+  if ($("rates").innerHTML) $("ratesCard").classList.remove("hidden");
+  const btn = $("sendBtn"); btn.disabled = false; btn.textContent = "File Bhejein";
+  window.scrollTo({top: 0, behavior: "smooth"});
+};
+$("modeSeg").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.dataset.mode;
+  [...$("modeSeg").children].forEach(x => x.classList.toggle("on", x === b));
+};
+
+$("sendBtn").onclick = async () => {
+  $("err").style.display = "none";
+  if (!files.length) { showErr("Pehle file chunein."); return; }
+  const big = files.find(f => f.size > MAX_FILE_BYTES);
+  if (big) { showErr("Ye file 50 MB se bari hai, nahi jayegi: " + big.name + " (" + fmtSize(big.size) + ")"); return; }
+  if (lastCode && lastFileCount + files.length > MAX_ORDER_FILES) {
+    showErr("Is code par kul " + MAX_ORDER_FILES + " files ki had hai — ab tak " + lastFileCount + " ja chuki hain, sirf " + (MAX_ORDER_FILES - lastFileCount) + " aur bhej sakte hain.");
+    return;
+  }
+  const btn = $("sendBtn"); btn.disabled = true; btn.textContent = "Bhej raha hai…";
+  try {
+    const group = crypto.randomUUID();
+    const meta = [];
+    for (const f of files) {
+      const safe = f.name.replace(/[^\w.\-]+/g, "_").slice(-60);
+      const path = `${shop}/${group}/${safe}`;
+      const r = await fetch(CLOUD_URL + "/storage/v1/object/" + BUCKET + "/" +
+        path.split("/").map(encodeURIComponent).join("/"), {
+        method: "POST",
+        headers: {...headers, "Content-Type": f.type || "application/octet-stream"},
+        body: f});
+      if (!r.ok) throw new Error("upload " + r.status);
+      meta.push({storage_path: path, orig_name: f.name, mime: f.type, size: f.size});
+    }
+    const out = await rpc("cloud_create_order", {
+      p_shop_code: shop, p_files: meta,
+      p_options: {service: $("service").value,
+                  copies: Math.max(1, Math.min(10, +$("copies").value || 1)),
+                  mode},
+      p_code: lastCode || null});
+    if (out && !out.ok && out.error === "too_many_files") {
+      showErr("Is code par kul " + (out.max_files || MAX_ORDER_FILES) + " files ki had poori ho gayi hai — naya order shuru karein.");
+      btn.disabled = false; btn.textContent = "File Bhejein";
+      return;
+    }
+    if (!out || !out.ok) throw new Error("order");
+    lastCode = out.code;
+    lastFileCount = out.file_count || (lastFileCount + meta.length);
+    $("formCard").classList.add("hidden");
+    $("ratesCard").classList.add("hidden");
+    $("doneCard").classList.remove("hidden");
+    $("pin").textContent = out.code;
+    $("bill").textContent = out.bill_amount > 0
+      ? "Kul bill: Rs " + out.bill_amount + " (counter par dein)" : "";
+    $("fileCount").textContent = "Is code par kul " + lastFileCount + " file(s) hain.";
+  } catch (e) {
+    showErr("File nahi gayi. Internet check karke dobara koshish karein.");
+    btn.disabled = false; btn.textContent = "File Bhejein";
+  }
+};
+loadShop();
+</script>
+</body>
+</html>
