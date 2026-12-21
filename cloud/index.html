@@ -20,11 +20,22 @@ body::before{content:"";position:fixed;right:-70px;bottom:-70px;width:280px;heig
 .card{background:#fff;border:1px solid #e3e9f5;border-radius:24px;padding:18px;box-shadow:0 8px 24px rgba(23,35,63,.08);margin-bottom:14px}
 label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
 select,input[type=number]{width:100%;padding:13px;border:1.5px solid #d8e2f0;border-radius:14px;font-size:16px;background:#f7faff}
-.drop{border:2px dashed #b9cdf5;border-radius:18px;padding:22px 14px;text-align:center;background:#f7faff;cursor:pointer}
-.drop b{color:#002B7F}
+.pickers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:118px;padding:16px 6px 13px;border:2px solid #d8e2f0;border-radius:18px;background:linear-gradient(180deg,#fff,#f7faff);color:#17233f;cursor:pointer;text-align:center;box-shadow:0 6px 16px rgba(23,35,63,.07);transition:transform .15s,border-color .15s}
+.pick:active{transform:scale(.96)}
+.pick svg{width:38px;height:38px;flex:none}
+.pick b{font-size:15px;line-height:1.25;color:#002B7F}
+.pick small{font-size:11px;line-height:1.3;color:#6b7690}
+.pick.gallery{border-color:#b9cdf5}
+.pick.camera{border-color:#FFD100;background:linear-gradient(180deg,#fffdf0,#fff8d6)}
+.pick.pdf{border-color:#f3b8c6}
+.pick.pdf b{color:#a4133c}
+.pickHint{margin-top:9px;font-size:12px;color:#6b7690;text-align:center}
 .files{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-.file{display:flex;justify-content:space-between;gap:10px;background:#f6f8ff;border:1px solid #e3e9f5;border-radius:12px;padding:10px 12px;font-size:13px}
-.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f6f8ff;border:1px solid #e3e9f5;border-radius:12px;padding:10px 12px;font-size:13px}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.file b{flex:none}
+.file button{flex:none;width:30px;height:30px;border:none;border-radius:50%;background:#ffe8ec;color:#a4133c;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .seg{display:flex;background:#eef3ff;border-radius:999px;padding:4px}
 .seg button{flex:1;border:none;background:transparent;padding:11px;border-radius:999px;font-weight:800;cursor:pointer;font-size:14px}
@@ -56,10 +67,29 @@ select,input[type=number]{width:100%;padding:13px;border:1.5px solid #d8e2f0;bor
   </div>
 
   <div class="card" id="formCard">
-    <label>1. File chunein (PDF / JPG / PNG, 20 tak, har file 50 MB tak)</label>
+    <label>1. File chunein (20 tak, har file 50 MB tak)</label>
     <div class="disc" id="sameCodeNote" style="display:none"></div>
-    <div class="drop" id="drop"><b>Tap karke file chunein</b><br><small>CNIC, passport photo, PDF, JPG</small></div>
-    <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" class="hidden">
+    <div class="pickers">
+      <button type="button" class="pick gallery" id="galleryBtn" aria-label="Gallery se photo chunein">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#002B7F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        <b>Gallery se Photo</b>
+        <small>CNIC / tasveer chunein</small>
+      </button>
+      <button type="button" class="pick camera" id="cameraBtn" aria-label="Camera se photo lein">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Camera se Photo</b>
+        <small>Abhi photo lein</small>
+      </button>
+      <button type="button" class="pick pdf" id="pdfBtn" aria-label="PDF file chunein">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#D90429" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M9 17v-4h2a1.5 1.5 0 0 1 0 3H9"/></svg>
+        <b>PDF File</b>
+        <small>PDF chunein</small>
+      </button>
+    </div>
+    <div class="pickHint">Teenon buttons se files judti jayengi — phir ek saath bhejein.</div>
+    <input type="file" id="galleryInput" accept="image/*" multiple class="hidden">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple class="hidden">
     <div class="files" id="fileList"></div>
 
     <label>2. Kaam chunein</label>
@@ -80,7 +110,7 @@ select,input[type=number]{width:100%;padding:13px;border:1.5px solid #d8e2f0;bor
   </div>
 
   <div class="card code hidden" id="doneCard">
-    <div style="font-size:40px">✅</div>
+    <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#067647" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e6f7ef" stroke="none"/><path d="m8 12.5 2.7 2.7L16 9.5"/></svg>
     <h2 style="margin:6px 0">File dukaan par pohanch gayi!</h2>
     <p style="color:#6b7690;margin:0">Counter par ye code bataein:</p>
     <div class="pin" id="pin">----</div>
@@ -148,27 +178,47 @@ function fmtSize(n) {
   return n >= 1024 * 1024 ? (n / 1048576).toFixed(1) + " MB"
                           : Math.max(1, Math.round(n / 1024)) + " KB";
 }
-$("drop").onclick = () => $("fileInput").click();
-$("fileInput").onchange = e => {
-  const picked = [...e.target.files];
-  const tooBig = picked.filter(f => f.size > MAX_FILE_BYTES);
-  files = picked.filter(f => f.size <= MAX_FILE_BYTES).slice(0, 20);
-  $("fileList").innerHTML = files.map(f =>
-    `<div class="file"><span>${esc(f.name)}</span><b>${fmtSize(f.size)}</b></div>`).join("");
-  if (tooBig.length) {
-    showErr("Ye file 50 MB se bari hai, nahi jayegi: " +
-      tooBig.map(f => f.name + " (" + fmtSize(f.size) + ")").join(", ") +
-      " — baaki files bhej sakte hain.");
-  } else {
-    $("err").style.display = "none";
-  }
-  e.target.value = "";
+const MAX_SEND_FILES = 20;  // ek send mein had (pehle wali)
+function renderFiles() {
+  $("fileList").innerHTML = files.map((f, i) =>
+    `<div class="file"><span>${i + 1}. ${esc(f.name)}</span><b>${fmtSize(f.size)}</b>` +
+    `<button type="button" data-remove="${i}" aria-label="File hatayein">&times;</button></div>`).join("");
+}
+$("fileList").onclick = e => {
+  const b = e.target.closest("[data-remove]"); if (!b) return;
+  files.splice(+b.dataset.remove, 1);
+  renderFiles();
 };
+function addFiles(input) {
+  const picked = [...input.files];
+  input.value = "";  // taake wahi file dobara bhi chuni ja sake
+  if (!picked.length) return;
+  const tooBig = picked.filter(f => f.size > MAX_FILE_BYTES);
+  const ok = picked.filter(f => f.size <= MAX_FILE_BYTES);
+  const room = Math.max(0, MAX_SEND_FILES - files.length);
+  const added = ok.slice(0, room);
+  files = files.concat(added);  // append — purani files rehti hain
+  renderFiles();
+  const msgs = [];
+  if (tooBig.length) msgs.push("Ye file 50 MB se bari hai, nahi jayegi: " +
+    tooBig.map(f => f.name + " (" + fmtSize(f.size) + ")").join(", ") +
+    " — baaki files bhej sakte hain.");
+  if (ok.length > added.length) msgs.push("Ek dafa mein " + MAX_SEND_FILES +
+    " files tak bhej sakte hain — zyada files nahi judin.");
+  if (msgs.length) showErr(msgs.join(" "));
+  else $("err").style.display = "none";
+}
+$("galleryBtn").onclick = () => $("galleryInput").click();
+$("cameraBtn").onclick = () => $("cameraInput").click();
+$("pdfBtn").onclick = () => $("pdfInput").click();
+$("galleryInput").onchange = e => addFiles(e.target);
+$("cameraInput").onchange = e => addFiles(e.target);
+$("pdfInput").onchange = e => addFiles(e.target);
 $("moreBtn").onclick = () => {
   // Form wapas kholo; agli send mein wahi code jayega (p_code), taake
   // nayi files usi order mein juden aur code wahi rahe.
   files = [];
-  $("fileList").innerHTML = "";
+  renderFiles();
   $("err").style.display = "none";
   const note = $("sameCodeNote");
   note.textContent = "Code " + lastCode + " par aur files judengi — code wahi rahega. Ab tak " + lastFileCount + " file(s) ja chuki hain (kul had " + MAX_ORDER_FILES + ").";
@@ -198,8 +248,10 @@ $("sendBtn").onclick = async () => {
   try {
     const group = crypto.randomUUID();
     const meta = [];
-    for (const f of files) {
-      const safe = f.name.replace(/[^\w.\-]+/g, "_").slice(-60);
+    for (const [i, f] of files.entries()) {
+      // Number pehle: camera ki har photo ka naam aksar ek jaisa hota hai,
+      // warna ek hi path par takra kar upload ruk sakta hai.
+      const safe = (i + 1) + "_" + f.name.replace(/[^\w.\-]+/g, "_").slice(-60);
       const path = `${shop}/${group}/${safe}`;
       const r = await fetch(CLOUD_URL + "/storage/v1/object/" + BUCKET + "/" +
         path.split("/").map(encodeURIComponent).join("/"), {
