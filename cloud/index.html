@@ -73,7 +73,7 @@ select,input[type=number]{width:100%;padding:13px;border:1.5px solid #d8e2f0;bor
       <button type="button" class="pick gallery" id="galleryBtn" aria-label="Gallery se photo chunein">
         <svg viewBox="0 0 24 24" fill="none" stroke="#002B7F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
         <b>Gallery se Photo</b>
-        <small>CNIC / tasveer chunein</small>
+        <small>Gallery khulegi — ek photo chunein</small>
       </button>
       <button type="button" class="pick camera" id="cameraBtn" aria-label="Camera se photo lein">
         <svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>
@@ -83,13 +83,13 @@ select,input[type=number]{width:100%;padding:13px;border:1.5px solid #d8e2f0;bor
       <button type="button" class="pick pdf" id="pdfBtn" aria-label="PDF file chunein">
         <svg viewBox="0 0 24 24" fill="none" stroke="#D90429" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M9 17v-4h2a1.5 1.5 0 0 1 0 3H9"/></svg>
         <b>PDF File</b>
-        <small>PDF chunein</small>
+        <small>Sirf PDF files dikhengi</small>
       </button>
     </div>
-    <div class="pickHint">Teenon buttons se files judti jayengi — phir ek saath bhejein.</div>
-    <input type="file" id="galleryInput" accept="image/*" multiple class="hidden">
+    <div class="pickHint">Gallery se ek photo, dobara tap karke aur photo jodein. PDF me sirf PDF files aayengi. Files judti jayengi — phir ek saath bhejein.</div>
+    <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp" class="hidden">
     <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
-    <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple class="hidden">
+    <input type="file" id="pdfInput" accept="application/pdf" multiple class="hidden">
     <div class="files" id="fileList"></div>
 
     <label>2. Kaam chunein</label>
@@ -141,7 +141,7 @@ async function rpc(name, params) {
   const r = await fetch(CLOUD_URL + "/rest/v1/rpc/" + name, {
     method: "POST", headers: {...headers, "Content-Type": "application/json"},
     body: JSON.stringify(params)});
-  if (!r.ok) throw new Error("cloud " + r.status);
+  if (!r.ok) throw await errDetail(r,"cloud");
   return r.json();
 }
 
@@ -159,13 +159,13 @@ async function loadShop() {
     if (rates.length) {
       $("ratesCard").classList.remove("hidden");
       $("rates").innerHTML = rates.map(r =>
-        `<div><span>${esc(r.label || r.service_key)}</span><b>Rs ${r.price}</b></div>`).join("");
+        `<div><span>${esc(rateLabel(r))}</span><b>Rs ${r.price}</b></div>`).join("");
       const d = info.discounts || [];
       if (d.length) $("discounts").textContent =
         "Zyada pages = discount: " + d.map(x => x.min_qty + "+ par " + x.percent + "% off").join(" · ");
     }
     $("service").innerHTML = rates.length
-      ? rates.map(r => `<option value="${esc(r.service_key)}">${esc(r.label || r.service_key)} — Rs ${r.price}</option>`).join("")
+      ? rates.map(r => `<option value="${esc(r.service_key)}">${esc(rateLabel(r))} — Rs ${r.price}</option>`).join("")
       : `<option value="">Print</option>`;
   } catch (e) {
     showErr("Cloud se rabta nahi ho raha. Internet check karke dobara koshish karein.");
@@ -173,6 +173,10 @@ async function loadShop() {
 }
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showErr(m){ const e=$("err"); e.textContent=m; e.style.display="block"; }
+const RATE_LABELS={cnic_a4_sheet:"CNIC Colour Sheet (A4)",cnic_a6_card:"CNIC Card (A6)",passport_set8:"Passport Photo Set (8)",passport_each:"Passport Photo (ek)",file_page_bw:"File Print B&W (page)",file_page_color:"File Print Colour (page)",photo_4x6:"Photo Print 4x6",photo_a4:"Photo Print A4",pdftools_job:"PDF Kaam",estamp_doc:"E-Stamp Document",scanner_doc:"Scanner Document",scan_page:"Scan (page)",cnic_bw_sheet:"CNIC B&W Sheet",photocopy_bw:"Photocopy B&W (page)",photocopy_color:"Photocopy Colour (page)",other:"Doosra Kaam"};
+function rateLabel(r){const k=String(r.service_key||"").replace(/^rate\./,"");const l=String(r.label||"").replace(/^rate\./,"");return RATE_LABELS[k]||RATE_LABELS[l]||(l&&l!==k?l:k.replace(/_/g," "));}
+function fileMime(f){const ext=(f.name.split(".").pop()||"").toLowerCase();const byExt={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",pdf:"application/pdf"};const t=(f.type||"").toLowerCase();if(["image/jpeg","image/png","image/webp","application/pdf"].includes(t))return t;return byExt[ext]||t||"application/octet-stream";}
+async function errDetail(r,prefix){let d="";try{const j=await r.json();d=j.error||j.message||j.code||"";}catch(e){}return new Error(prefix+"-"+r.status+(d?":"+String(d).slice(0,60):""));}
 
 function fmtSize(n) {
   return n >= 1024 * 1024 ? (n / 1048576).toFixed(1) + " MB"
@@ -256,10 +260,10 @@ $("sendBtn").onclick = async () => {
       const r = await fetch(CLOUD_URL + "/storage/v1/object/" + BUCKET + "/" +
         path.split("/").map(encodeURIComponent).join("/"), {
         method: "POST",
-        headers: {...headers, "Content-Type": f.type || "application/octet-stream"},
+        headers: {...headers, "Content-Type": fileMime(f)},
         body: f});
-      if (!r.ok) throw new Error("upload " + r.status);
-      meta.push({storage_path: path, orig_name: f.name, mime: f.type, size: f.size});
+      if (!r.ok) throw await errDetail(r,"upload");
+      meta.push({storage_path: path, orig_name: f.name, mime: fileMime(f), size: f.size});
     }
     const out = await rpc("cloud_create_order", {
       p_shop_code: shop, p_files: meta,
@@ -272,7 +276,7 @@ $("sendBtn").onclick = async () => {
       btn.disabled = false; btn.textContent = "File Bhejein";
       return;
     }
-    if (!out || !out.ok) throw new Error("order");
+    if (!out || !out.ok) throw new Error("order-"+((out&&out.error)||"unknown"));
     lastCode = out.code;
     lastFileCount = out.file_count || (lastFileCount + meta.length);
     $("formCard").classList.add("hidden");
@@ -283,7 +287,7 @@ $("sendBtn").onclick = async () => {
       ? "Kul bill: Rs " + out.bill_amount + " (counter par dein)" : "";
     $("fileCount").textContent = "Is code par kul " + lastFileCount + " file(s) hain.";
   } catch (e) {
-    showErr("File nahi gayi. Internet check karke dobara koshish karein.");
+    showErr("File nahi gayi. Dobara koshish karein. Counter par ye code bataein: "+(e&&e.message?e.message:"unknown"));
     btn.disabled = false; btn.textContent = "File Bhejein";
   }
 };
