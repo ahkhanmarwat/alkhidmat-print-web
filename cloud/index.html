@@ -91,6 +91,7 @@ select,input[type=number]{width:100%;padding:13px;border:1.5px solid #d8e2f0;bor
     <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="pdfInput" accept="application/pdf" multiple class="hidden">
     <div class="files" id="fileList"></div>
+    <div id="autoHint" style="display:none;margin:10px 0;padding:12px 14px;border-radius:14px;background:#EAFBF1;color:#0B6B3A;font-weight:700;font-size:15px"></div>
 
     <label>2. Kaam chunein</label>
     <select id="service"></select>
@@ -183,10 +184,41 @@ function fmtSize(n) {
                           : Math.max(1, Math.round(n / 1024)) + " KB";
 }
 const MAX_SEND_FILES = 20;  // ek send mein had (pehle wali)
+
+/* v7.4.5 auto pehchan hint: customer ko kuch select nahi karna,
+   dukaan par software khud samjhega. Sirf tasalli wala message. */
+function autoHint(){
+  const box=$("autoHint"); if(!box) return;
+  if(!files.length){box.style.display="none";return;}
+  const names=files.map(f=>f.name.toLowerCase()).join(" ");
+  const pdfs=files.filter(f=>fileMime(f)==="application/pdf").length;
+  const imgs=files.filter(f=>fileMime(f).startsWith("image/"));
+  function show(msg){box.textContent=msg;box.style.display="block";}
+  if(pdfs && !imgs.length){show("📄 PDF pehchan liya — dukaan par auto print hoga, aap bas File Bhejein dabayein.");pickService("pdf");return;}
+  if(/cnic|shanakhti/.test(names)){show("🪪 CNIC pehchan liya — dukaan par auto CNIC print hoga (front/back), aapko kuch select nahi karna.");pickService("cnic");return;}
+  if(/passport/.test(names)){show("📸 Passport photo pehchan liya — dukaan par auto passport size print hoga.");pickService("passport");return;}
+  if(imgs.length){
+    const url=URL.createObjectURL(imgs[0]);const im=new Image();
+    im.onload=()=>{const a=im.naturalWidth/Math.max(1,im.naturalHeight);URL.revokeObjectURL(url);
+      if(a>=1.40&&a<=1.82&&im.naturalWidth>=500){show("🪪 Lagta hai ye CNIC hai — dukaan par auto CNIC print hoga, aapko kuch select nahi karna.");pickService("cnic");}
+      else if(a>=0.68&&a<=0.88){show("📸 Lagta hai ye passport/photo hai — dukaan par sahi size khud select ho jayega.");}
+      else{show("🖼 Photo pehchan liya — dukaan par auto print hoga, aap bas File Bhejein dabayein.");}};
+    im.onerror=()=>URL.revokeObjectURL(url);im.src=url;return;
+  }
+  box.style.display="none";
+}
+function pickService(kind){
+  const sel=$("service"); if(!sel||!sel.options.length) return;
+  const want={cnic:/cnic/i,passport:/passport/i,pdf:/photocopy|print|page/i}[kind];
+  if(!want) return;
+  for(const o of sel.options){if(want.test(o.value+" "+o.textContent)){sel.value=o.value;return;}}
+}
+
 function renderFiles() {
   $("fileList").innerHTML = files.map((f, i) =>
     `<div class="file"><span>${i + 1}. ${esc(f.name)}</span><b>${fmtSize(f.size)}</b>` +
     `<button type="button" data-remove="${i}" aria-label="File hatayein">&times;</button></div>`).join("");
+  autoHint();
 }
 $("fileList").onclick = e => {
   const b = e.target.closest("[data-remove]"); if (!b) return;
